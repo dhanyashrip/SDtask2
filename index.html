@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Pulse — URL Auditor</title>
+    <style>
+        :root {
+            --void: #02040a;
+            --nebula-1: #1e1b4b;
+            --nebula-2: #312e81;
+            --star: #e0e7ff;
+            --cyan: #22d3ee;
+            --violet: #a78bfa;
+            --rose: #fb7185;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --glass: rgba(15, 23, 42, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--void);
+            color: var(--star);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ═══════════════════════════════════════
+           ANIMATED COSMIC BACKGROUND
+        ═══════════════════════════════════════ */
+        .cosmos {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 15% 50%, rgba(99, 102, 241, 0.25) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 30%, rgba(236, 72, 153, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 90%, rgba(34, 211, 238, 0.15) 0%, transparent 45%),
+                var(--void);
+        }
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.4), transparent),
+                radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.25), transparent),
+                radial-gradient(1px 1px at 230px 80px, rgba(255,255,255,0.35), transparent),
+                radial-gradient(2px 2px at 300px 20px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 350px 150px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 450px 90px, rgba(255,255,255,0.15), transparent);
+            background-repeat: repeat;
+            background-size: 500px 200px;
+            animation: twinkle 8s ease-in-out infinite alternate;
+            opacity: 0.6;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: translateY(0); }
+            100% { opacity: 0.8; transform: translateY(-10px); }
+        }
+
+        /* ═══════════════════════════════════════
+           LAYOUT
+        ═══════════════════════════════════════ */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--violet) 50%, var(--rose) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: rgba(224, 231, 255, 0.6);
+            font-size: 1.125rem;
+            font-weight: 300;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.375rem 1rem;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            border-radius: 999px;
+            color: var(--cyan);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* ═══════════════════════════════════════
+           INPUT CARD
+        ═══════════════════════════════════════ */
+        .input-card {
+            background: var(--glass);
+            backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 
+                0 8px 32px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.06);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 1rem 1.25rem;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            color: var(--star);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .url-input::placeholder {
+            color: rgba(224, 231, 255, 0.35);
+        }
+
+        .url-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.1), 0 0 20px rgba(34, 211, 238, 0.15);
+        }
+
+        .pulse-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--violet) 0%, var(--cyan) 100%);
+            border: none;
+            border-radius: 1rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .pulse-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .pulse-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .pulse-btn .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        .pulse-btn.loading .spinner { display: inline-block; }
+        .pulse-btn.loading .btn-text { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ═══════════════════════════════════════
+           ERROR PANEL
+        ═══════════════════════════════════════ */
+        .error-card {
+            background: rgba(251, 113, 133, 0.08);
+            border: 1px solid rgba(251, 113, 133, 0.25);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .error-title {
+            color: var(--rose);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: rgba(251, 113, 133, 0.7);
+            background: rgba(251, 113, 133, 0.1);
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        /* ═══════════════════════════════════════
+           REPORT DASHBOARD
+        ═══════════════════════════════════════ */
+        .report {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .report-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .status-pill {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-ok { background: rgba(52, 211, 153, 0.12); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.25); }
+        .status-warn { background: rgba(251, 191, 36, 0.12); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.25); }
+        .status-error { background: rgba(251, 113, 133, 0.12); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.25); }
+
+        /* Metric Cards Grid */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .metric:nth-child(1) { animation-delay: 0.05s; }
+        .metric:nth-child(2) { animation-delay: 0.1s; }
+        .metric:nth-child(3) { animation-delay: 0.15s; }
+        .metric:nth-child(4) { animation-delay: 0.2s; }
+        .metric:nth-child(5) { animation-delay: 0.25s; }
+        .metric:nth-child(6) { animation-delay: 0.3s; }
+
+        .metric:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .metric::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            opacity: 0.6;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(224, 231, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--star);
+            line-height: 1.2;
+        }
+
+        .metric-sublabel {
+            font-size: 0.875rem;
+            color: rgba(224, 231, 255, 0.4);
+            margin-top: 0.25rem;
+        }
+
+        /* Response Time Bar */
+        .speed-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 3px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .speed-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease-out;
+        }
+
+        .speed-fast { background: linear-gradient(90deg, var(--emerald), #10b981); }
+        .speed-mid { background: linear-gradient(90deg, var(--amber), #f59e0b); }
+        .speed-slow { background: linear-gradient(90deg, var(--rose), #ef4444); }
+
+        /* Detail Cards */
+        .detail-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.5s ease-out 0.35s both;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(224, 231, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: var(--star);
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .detail-value.missing {
+            color: rgba(224, 231, 255, 0.3);
+            font-style: italic;
+        }
+
+        /* SEO Score Ring */
+        .seo-ring {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .seo-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .seo-ring-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.06);
+            stroke-width: 6;
+        }
+
+        .seo-ring-fill {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .seo-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+        }
+
+        /* ═══════════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════════ */
+        footer {
+            margin-top: 4rem;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: rgba(224, 231, 255, 0.4);
+            font-size: 0.875rem;
+        }
+
+        footer a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        footer a:hover { opacity: 0.7; }
+
+        /* ═══════════════════════════════════════
+           DEMO TOGGLE
+        ═══════════════════════════════════════ */
+        .demo-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: rgba(224, 231, 255, 0.5);
+        }
+
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .slider { background: var(--violet); }
+        input:checked + .slider::before { transform: translateX(20px); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        @media (max-width: 640px) {
+            .logo { font-size: 2.5rem; }
+            .input-group { flex-direction: column; }
+            .metrics { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmos"></div>
+    <div class="stars"></div>
+
+    <div class="container">
+        <header>
+            <h1 class="logo">Page Pulse</h1>
+            <p class="tagline">Audit any URL in milliseconds</p>
+            <span class="badge">Task A — Live Audit Tool</span>
+        </header>
+
+        <div class="input-card">
+            <label style="font-size: 0.875rem; color: rgba(224,231,255,0.6); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                Target URL
+            </label>
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    class="url-input" 
+                    placeholder="https://example.com or just example.com"
+                    onkeydown="if(event.key==='Enter') app.audit()"
+                >
+                <button class="pulse-btn" id="auditBtn" onclick="app.audit()">
+                    <span class="spinner"></span>
+                    <span class="btn-text">🔍 Audit</span>
+                </button>
+            </div>
+            <label class="demo-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="demoMode" onchange="app.toggleDemo()">
+                    <span class="slider"></span>
+                </label>
+                Demo Mode (no backend required)
+            </label>
+        </div>
+
+        <div class="error-card" id="errorCard">
+            <div class="error-title">⚠️ Audit Failed</div>
+            <div id="errorMessage"></div>
+            <div class="error-code" id="errorCode"></div>
+        </div>
+
+        <div class="report" id="report">
+            <div class="report-header">
+                <div>
+                    <div class="report-title" id="reportUrl">example.com</div>
+                    <div style="color: rgba(224,231,255,0.4); font-size: 0.875rem; margin-top: 0.25rem;" id="reportTime"></div>
+                </div>
+                <span class="status-pill" id="statusPill">
+                    <span id="statusDot">●</span> <span id="statusText">200 OK</span>
+                </span>
+            </div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">Response Time</div>
+                    <div class="metric-value" id="mTime">0ms</div>
+                    <div class="speed-bar"><div class="speed-fill" id="speedBar" style="width:0%"></div></div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Word Count</div>
+                    <div class="metric-value" id="mWords">0</div>
+                    <div class="metric-sublabel">approximate</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">H1 Tags</div>
+                    <div class="metric-value" id="mH1">0</div>
+                    <div class="metric-sublabel">headings found</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Images Missing Alt</div>
+                    <div class="metric-value" id="mAlt">0</div>
+                    <div class="metric-sublabel" id="mAltSub">of 0 total</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Page Title</div>
+                    <div class="metric-value" style="font-size: 1rem;" id="mTitle">—</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">SEO Health</div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="seo-ring">
+                            <svg width="80" height="80" viewBox="0 0 80 80">
+                                <circle class="seo-ring-bg" cx="40" cy="40" r="34"/>
+                                <circle class="seo-ring-fill" id="seoRing" cx="40" cy="40" r="34" 
+                                    stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+                            </svg>
+                            <div class="seo-text" id="seoScore">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-label">Meta Description</div>
+                <div class="detail-value missing" id="mDesc">No description found</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built for <a href="https://digitalheroes.co" target="_blank">Digital Heroes</a> Training Task</p>
+        <p style="margin-top: 0.5rem; opacity: 0.5;">Page Pulse v1.0 — Task A Deliverable</p>
+    </footer>
+
+    <script>
+        /**
+         * Page Pulse Frontend Controller
+         */
+        const app = {
+            API_URL: 'http://localhost:3000/api/audit',
+            isDemo: false,
+
+            toggleDemo() {
+                this.isDemo = document.getElementById('demoMode').checked;
+            },
+
+            async audit() {
+                const urlInput = document.getElementById('urlInput');
+                const btn = document.getElementById('auditBtn');
+                const errorCard = document.getElementById('errorCard');
+                const report = document.getElementById('report');
+                const url = urlInput.value.trim();
+
+                // Reset UI
+                errorCard.style.display = 'none';
+                report.style.display = 'none';
+                
+                if (!url) {
+                    this.showError('Please enter a URL', 'MISSING_INPUT');
+                    return;
+                }
+
+                btn.classList.add('loading');
+                btn.disabled = true;
+
+                try {
+                    let data;
+                    if (this.isDemo) {
+                        await new Promise(r => setTimeout(r, 800)); // Simulate network
+                        data = this.generateMockData(url);
+                    } else {
+                        const res = await fetch(this.API_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ url })
+                        });
+                        data = await res.json();
+                    }
+
+                    if (!data.success) {
+                        this.showError(data.error, data.code || 'UNKNOWN');
+                    } else {
+                        this.renderReport(data);
+                    }
+                } catch (err) {
+                    if (this.isDemo) {
+                        this.showError('Demo error occurred', 'DEMO_ERROR');
+                    } else {
+                        this.showError(
+                            'Cannot connect to backend. Is the server running on localhost:3000? Try enabling Demo Mode.',
+                            'BACKEND_UNREACHABLE'
+                        );
+                    }
+                } finally {
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                }
+            },
+
+            showError(message, code) {
+                document.getElementById('errorMessage').textContent = message;
+                document.getElementById('errorCode').textContent = code;
+                document.getElementById('errorCard').style.display = 'block';
+            },
+
+            renderReport(data) {
+                const report = document.getElementById('report');
+                report.style.display = 'block';
+
+                // URL & timestamp
+                document.getElementById('reportUrl').textContent = new URL(data.url).hostname;
+                document.getElementById('reportTime').textContent = new Date(data.timestamp).toLocaleString();
+
+                // Status pill
+                const statusPill = document.getElementById('statusPill');
+                const statusText = document.getElementById('statusText');
+                statusText.textContent = `${data.statusCode} ${data.statusText || ''}`;
+                
+                statusPill.className = 'status-pill';
+                if (data.statusCode >= 200 && data.statusCode < 300) statusPill.classList.add('status-ok');
+                else if (data.statusCode >= 300 && data.statusCode < 400) statusPill.classList.add('status-warn');
+                else statusPill.classList.add('status-error');
+
+                // Response time
+                document.getElementById('mTime').textContent = `${data.responseTimeMs}ms`;
+                const speedBar = document.getElementById('speedBar');
+                const pct = Math.min((data.responseTimeMs / 2000) * 100, 100);
+                speedBar.style.width = `${pct}%`;
+                speedBar.className = 'speed-fill';
+                if (data.responseTimeMs < 300) speedBar.classList.add('speed-fast');
+                else if (data.responseTimeMs < 1000) speedBar.classList.add('speed-mid');
+                else speedBar.classList.add('speed-slow');
+
+                // Metrics
+                document.getElementById('mWords').textContent = data.wordCount.toLocaleString();
+                document.getElementById('mH1').textContent = data.h1Count;
+                document.getElementById('mAlt').textContent = data.imagesMissingAlt;
+                document.getElementById('mAltSub').textContent = `of ${data.imagesTotal || 0} total`;
+                
+                const titleEl = document.getElementById('mTitle');
+                titleEl.textContent = data.title || '—';
+                titleEl.className = data.title ? 'metric-value' : 'metric-value missing';
+
+                // Meta description
+                const descEl = document.getElementById('mDesc');
+                descEl.textContent = data.metaDescription || 'No meta description found';
+                descEl.className = data.metaDescription ? 'detail-value' : 'detail-value missing';
+
+                // SEO Score calculation
+                const score = this.calculateSEOScore(data);
+                document.getElementById('seoScore').textContent = score;
+                const ring = document.getElementById('seoRing');
+                const circumference = 2 * Math.PI * 34; // ~213.6
+                const offset = circumference - (score / 100) * circumference;
+                ring.style.strokeDashoffset = offset;
+                
+                // Color-code the ring
+                if (score >= 80) ring.setAttribute('stroke', '#34d399');
+                else if (score >= 50) ring.setAttribute('stroke', '#fbbf24');
+                else ring.setAttribute('stroke', '#fb7185');
+            },
+
+            calculateSEOScore(data) {
+                let score = 50; // Base
+                if (data.title) score += 15;
+                if (data.metaDescription) score += 15;
+                if (data.h1Count === 1) score += 10;
+                if (data.h1Count > 1) score += 5;
+                if (data.imagesMissingAlt === 0) score += 10;
+                else if (data.imagesMissingAlt <= 2) score += 5;
+                if (data.wordCount >= 300) score += 5;
+                return Math.min(score, 100);
+            },
+
+            generateMockData(url) {
+                const hostname = url.replace(/^https?:\/\//, '').split('/')[0];
+                return {
+                    success: true,
+                    url: url.startsWith('http') ? url : 'https://' + url,
+                    statusCode: 200,
+                    statusText: 'OK',
+                    responseTimeMs: Math.floor(Math.random() * 800) + 120,
+                    title: `${hostname} — Home`,
+                    metaDescription: `Welcome to ${hostname}. Discover amazing content and services tailored just for you.`,
+                    h1Count: 1,
+                    imagesMissingAlt: Math.floor(Math.random() * 4),
+                    imagesTotal: 12,
+                    wordCount: Math.floor(Math.random() * 2000) + 300,
+                    timestamp: new Date().toISOString()
+                };
+            }
+        };
+    </script>
+</body>
+</html>
